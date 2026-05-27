@@ -18,7 +18,7 @@ try: # testando conexão com db
     df_alugados = pd.read_sql('tb_alugados', engine)
     df_itens_alugados = pd.read_sql('tb_itens_alugados', engine)
     
-    print(df_livros.head())
+    # print(df_livros.head())
 
 except Exception as e:
     print(f'Falha na conexão {e}') 
@@ -26,12 +26,29 @@ except Exception as e:
 
 try:# juntando dataframes
     df_merge1 = pd.merge(df_livros, df_itens_alugados, on= 'id_livro')
-    df_merge2 = pd.merge(df_alugados, df_itens_alugados, on= 'id_aluguel')
-    df_merge3 = pd.merge(df_usuarios, df_alugados, on= 'id_usuario')
+    df_merge2 = pd.merge(df_merge1, df_alugados, on= 'id_aluguel')
+    df_final = pd.merge(df_merge2, df_usuarios, on= 'id_usuario')
 
-    print(df_merge1)
-    print(df_merge2)
-    print(df_merge3)
+    # print(df_merge1)
+    # print(df_merge2)
+    # print(df_merge3)
+
+    filtro = (
+        (df_final['data_devolucao'] >= '2024-11-01') &
+        (df_final['data_devolucao'] <= '2024-11-30') 
+
+    )
+    df_novembro = df_final [filtro]
+
+    print(
+        df_novembro[[
+            'id_usuario','nome',
+            'data_aluguel','data_devolucao','valor',
+            'id_livro', 'titulo'
+        ]]
+    )
+
+
 
 
 except Exception as e:
